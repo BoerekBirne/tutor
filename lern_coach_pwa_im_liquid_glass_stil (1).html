@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lern-Coach – Dark Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-base: #121519;
+      --text-primary: #f5f7fa;
+      --text-secondary: #9ba3ae;
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      --scene-grad: linear-gradient(180deg, #1b2027 0%, #13161b 55%, #0e1014 100%);
+      --swath-1: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.42), rgba(71, 85, 105, 0.08) 72%, transparent);
+      --swath-2: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.24), rgba(51, 65, 85, 0.06) 72%, transparent);
+      --swath-3: radial-gradient(ellipse at center, rgba(167, 139, 250, 0.22), rgba(30, 41, 59, 0.06) 75%, transparent);
+      --panel-bg: linear-gradient(180deg, rgba(46, 51, 58, 0.36) 0%, rgba(25, 28, 33, 0.48) 100%);
+      --card-bg: rgba(38, 42, 48, 0.34);
+      --composer-bg: linear-gradient(180deg, rgba(50, 55, 62, 0.40) 0%, rgba(27, 30, 35, 0.52) 100%);
+      --tabbar-bg: linear-gradient(180deg, rgba(48, 53, 60, 0.48) 0%, rgba(25, 28, 32, 0.62) 100%);
+      --field-bg: rgba(20, 23, 27, 0.56);
+      --field-focus-bg: rgba(28, 31, 36, 0.78);
+      --action-bg: rgba(62, 68, 76, 0.54);
+      --action-hover-bg: rgba(80, 87, 97, 0.68);
+      --active-pill-bg: linear-gradient(180deg, rgba(90, 97, 107, 0.68) 0%, rgba(58, 63, 70, 0.74) 100%);
+      --icon-muted: #aeb6c2;
+      --row-surface: rgba(16, 19, 23, 0.28);
+      --inner-box-bg: rgba(15, 18, 22, 0.28);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #eef2f7;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --glass-border: rgba(255, 255, 255, 0.68);
+      --rim-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      --scene-grad: linear-gradient(180deg, #f3f6fb 0%, #e7edf6 55%, #dde5f0 100%);
+      --swath-1: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.34), rgba(147, 197, 253, 0.10) 72%, transparent);
+      --swath-2: radial-gradient(ellipse at center, rgba(167, 139, 250, 0.28), rgba(196, 181, 253, 0.08) 72%, transparent);
+      --swath-3: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.26), rgba(153, 246, 228, 0.08) 75%, transparent);
+      --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(241, 245, 249, 0.44) 100%);
+      --card-bg: rgba(255, 255, 255, 0.46);
+      --composer-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(244, 247, 252, 0.48) 100%);
+      --tabbar-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.64) 0%, rgba(241, 245, 249, 0.52) 100%);
+      --field-bg: rgba(255, 255, 255, 0.52);
+      --field-focus-bg: rgba(255, 255, 255, 0.78);
+      --action-bg: rgba(255, 255, 255, 0.58);
+      --action-hover-bg: rgba(255, 255, 255, 0.78);
+      --active-pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(226, 232, 240, 0.74) 100%);
+      --icon-muted: #475569;
+      --row-surface: rgba(255, 255, 255, 0.34);
+      --inner-box-bg: rgba(255, 255, 255, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Animierter Schwaden-Hintergrund für Dark & Light Mode */
+    .glass-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--scene-grad);
+    }
+
+    .mist-swath {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(68px);
+      opacity: 0.42;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .mist-swath-1 {
+      width: 44rem;
+      height: 22rem;
+      top: 8%;
+      left: -14%;
+      background: var(--swath-1);
+      animation: swathDriftA 20s ease-in-out infinite alternate;
+    }
+
+    .mist-swath-2 {
+      width: 40rem;
+      height: 24rem;
+      top: 38%;
+      right: -16%;
+      background: var(--swath-2);
+      animation: swathDriftB 24s ease-in-out infinite alternate;
+    }
+
+    .mist-swath-3 {
+      width: 46rem;
+      height: 20rem;
+      bottom: 10%;
+      left: 6%;
+      background: var(--swath-3);
+      animation: swathDriftC 26s ease-in-out infinite alternate;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes swathDriftA {
+      0% { transform: translate3d(-5%, -3%, 0) rotate(-6deg) scale(1); opacity: 0.34; }
+      50% { transform: translate3d(14%, 5%, 0) rotate(4deg) scale(1.09); opacity: 0.5; }
+      100% { transform: translate3d(20%, -4%, 0) rotate(-2deg) scale(1.04); opacity: 0.38; }
+    }
+
+    @keyframes swathDriftB {
+      0% { transform: translate3d(7%, 4%, 0) rotate(5deg) scale(1); opacity: 0.32; }
+      50% { transform: translate3d(-15%, -6%, 0) rotate(-4deg) scale(1.11); opacity: 0.48; }
+      100% { transform: translate3d(-9%, 6%, 0) rotate(2deg) scale(1.03); opacity: 0.35; }
+    }
+
+    @keyframes swathDriftC {
+      0% { transform: translate3d(-7%, 4%, 0) rotate(-3deg) scale(1); opacity: 0.3; }
+      50% { transform: translate3d(11%, -6%, 0) rotate(4deg) scale(1.08); opacity: 0.45; }
+      100% { transform: translate3d(5%, 3%, 0) rotate(-1deg) scale(1.04); opacity: 0.33; }
+    }
+
+    /* Verschwommene Glasflächen, durch die die Schwaden weich durchscheinen */
+    .liquid-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(28px) saturate(155%);
+      -webkit-backdrop-filter: blur(28px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.28), var(--rim-highlight);
+    }
+
+    .liquid-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2), var(--rim-highlight);
+    }
+
+    .composer-glass {
+      background: var(--composer-bg);
+      backdrop-filter: blur(28px) saturate(155%);
+      -webkit-backdrop-filter: blur(28px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), var(--rim-highlight);
+      position: relative;
+    }
+
+    .send-glass-btn {
+      background: var(--action-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), var(--rim-highlight);
+      color: var(--text-primary);
+      border-radius: 9999px;
+      transition: transform 0.15s ease, filter 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .send-glass-btn:hover {
+      background: var(--action-hover-bg);
+    }
+
+    .send-glass-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-action-btn {
+      color: var(--icon-muted);
+      border-radius: 12px;
+      padding: 7px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .icon-action-btn:hover {
+      color: var(--text-primary);
+      background: var(--row-surface);
+    }
+
+    .surface-row {
+      background: var(--row-surface);
+      border: 1px solid var(--glass-border);
+    }
+
+    .surface-inner {
+      background: var(--inner-box-bg);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Schwebende Bottom-Tab-Bar */
+    .floating-tab-bar {
+      background: var(--tabbar-bg);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 34px;
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.34), var(--rim-highlight);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .nav-tab-item {
+      border-radius: 28px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-tab-item.is-active {
+      color: var(--text-primary);
+      font-weight: 600;
+      background: var(--active-pill-bg);
+      border-color: var(--glass-border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), var(--rim-highlight);
+    }
+
+    .glass-field {
+      width: 100%;
+      background: var(--field-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), var(--rim-highlight);
+      border-radius: 16px;
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .glass-field::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.8;
+    }
+
+    .glass-field:focus {
+      outline: none;
+      background: var(--field-focus-bg);
+    }
+
+    .glass-action-btn {
+      background: var(--action-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), var(--rim-highlight);
+      border-radius: 16px;
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: background-color 0.18s ease, transform 0.15s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .glass-action-btn:hover {
+      background: var(--action-hover-bg);
+    }
+
+    .glass-action-btn:active {
+      transform: scale(0.99);
+    }
+
+    .switch-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--field-bg);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    input[type="checkbox"]:checked + .switch-track {
+      background: var(--action-hover-bg);
+    }
+
+    input[type="checkbox"]:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .glass-scene,
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animierter Schwaden-Hintergrund -->
+  <div class="glass-scene" aria-hidden="true">
+    <div class="mist-swath mist-swath-1"></div>
+    <div class="mist-swath mist-swath-2"></div>
+    <div class="mist-swath mist-swath-3"></div>
+  </div>
+
+  <div class="app-shell mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-4 pt-4 pb-28 sm:max-w-xl">
+    <!-- Dezente Toast-Meldung -->
+    <div id="status-toast" class="liquid-card no-print fixed top-4 inset-x-4 z-40 mx-auto hidden max-w-md items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-xs sm:max-w-xl">
+      <span id="status-toast-text"></span>
+      <button id="close-toast-btn" type="button" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Schließen</button>
+    </div>
+
+    <!-- =======================================================
+         TAB 1: COACH (Ohne obere Leiste, Optionen über + im Textfeld)
+         ======================================================= -->
+    <main id="view-coach" class="tab-view flex flex-1 flex-col justify-between gap-4 pt-2">
+      <div id="chat-stream" class="flex flex-1 flex-col justify-center space-y-3.5 overflow-y-auto py-4">
+        <div id="empty-chat-state" class="my-auto py-16 text-center">
+          <p class="text-base font-normal leading-snug text-[var(--text-secondary)]">
+            Starte einen Chat...<br />
+            Dein Lern-Coach ist bereit.
+          </p>
+        </div>
+        <div id="chat-messages-list" class="space-y-3.5"></div>
+      </div>
+
+      <!-- Anhang-Vorschau im Composer -->
+      <div id="attachment-pill" class="no-print liquid-card hidden items-center justify-between gap-2 rounded-2xl px-3.5 py-2 text-xs">
+        <span id="attachment-label" class="truncate"></span>
+        <button id="clear-attachment-btn" type="button" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Entfernen</button>
+      </div>
+
+      <!-- Aufklappbares +-Menü über dem Composer -->
+      <div id="plus-options-menu" class="liquid-panel no-print hidden space-y-2.5 rounded-3xl p-3.5 text-xs">
+        <div class="flex items-center justify-between px-1">
+          <span class="font-semibold">Coach-Optionen</span>
+          <button id="open-week-settings-from-plus-btn" type="button" class="text-[var(--text-secondary)] underline hover:text-[var(--text-primary)]">
+            Einstellungen im Wochenplan
+          </button>
+        </div>
+
+        <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-2">
+          <span>Nur eigenes Material</span>
+          <input id="plus-material-only" type="checkbox" class="sr-only" checked />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-2">
+          <span>Websuche + Material</span>
+          <input id="plus-web-search" type="checkbox" class="sr-only" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+
+        <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 py-2">
+          <span>Lösung ausnahmsweise zeigen</span>
+          <input id="plus-override-solution" type="checkbox" class="sr-only" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <!-- Composer-Karte unten -->
+      <form id="composer-form" class="composer-glass no-print p-3.5">
+        <textarea
+          id="composer-input"
+          rows="2"
+          placeholder="Frage eintippen oder Foto von Aufgabe hochladen..."
+          class="w-full resize-none bg-transparent px-1 pt-0.5 pb-2 text-sm text-[var(--text-primary)] focus:outline-none"
+        ></textarea>
+
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1">
+            <button id="composer-plus-btn" type="button" class="icon-action-btn" title="Optionen öffnen" aria-label="Optionen öffnen" aria-expanded="false">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+
+            <label for="camera-file-input" class="icon-action-btn" title="Foto aufnehmen oder hochladen" aria-label="Foto hochladen">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </label>
+            <input id="camera-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <label for="doc-file-input" class="icon-action-btn" title="Arbeitsmaterial oder Datei anhängen" aria-label="Datei anhängen">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+            </label>
+            <input id="doc-file-input" type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" class="hidden" />
+
+            <button id="voice-input-btn" type="button" class="icon-action-btn" title="Spracheingabe starten" aria-label="Spracheingabe">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="send-glass-btn inline-flex items-center gap-2 px-4 py-2 text-sm font-medium">
+            <svg class="h-4 w-4 -rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span>Senden</span>
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- =======================================================
+         TAB 2: MATERIAL (Nur Kamera- & Dateisymbol oben + detaillierte Einträge)
+         ======================================================= -->
+    <section id="view-material" class="tab-view hidden flex-1 space-y-4 pt-3">
+      <div class="liquid-card flex items-center justify-center gap-6 rounded-3xl p-4">
+        <label for="mat-camera-upload" class="icon-action-btn surface-row flex h-12 w-12 items-center justify-center rounded-2xl" title="Wissen per Kamera / Foto hochladen" aria-label="Wissen per Kamera hochladen">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </label>
+        <input id="mat-camera-upload" type="file" accept="image/*" capture="environment" class="hidden" />
+
+        <label for="mat-file-upload" class="icon-action-btn surface-row flex h-12 w-12 items-center justify-center rounded-2xl" title="Datei hochladen" aria-label="Datei hochladen">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+        </label>
+        <input id="mat-file-upload" type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" class="hidden" />
+      </div>
+
+      <div id="materials-container" class="space-y-3"></div>
+    </section>
+
+    <!-- =======================================================
+         TAB 3: LERNZETTEL (Themenfeld + Stichpunkte & Druck-/PDF-Ansicht)
+         ======================================================= -->
+    <section id="view-lernzettel" class="tab-view hidden flex-1 space-y-4 pt-3">
+      <div class="liquid-card no-print space-y-3 rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Lernzettel</h2>
+            <p class="text-xs text-[var(--text-secondary)]">Themen festlegen und kompakte Stichpunkte mit Gemini erstellen</p>
+          </div>
+          <button id="print-sheet-btn" type="button" class="glass-action-btn px-3.5 py-2 text-xs">
+            Drucken / PDF
+          </button>
+        </div>
+
+        <div>
+          <label for="sheet-topics-input" class="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+            Themen, die im Lernzettel vorkommen sollen
+          </label>
+          <textarea
+            id="sheet-topics-input"
+            rows="2"
+            placeholder="z. B. Lichtreaktion, Calvin-Zyklus, Scheitelpunktform..."
+            class="glass-field p-3 text-sm"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <select id="sheet-subject-select" class="glass-field px-3.5 py-2.5 text-sm">
+            <option value="ALL">Alle Fächer</option>
+          </select>
+          <button id="create-sheet-btn" type="button" class="glass-action-btn shrink-0 px-4 py-2.5 text-sm">
+            Lernzettel erstellen
+          </button>
+        </div>
+      </div>
+
+      <div id="sheets-container" class="space-y-3"></div>
+    </section>
+
+    <!-- =======================================================
+         TAB 4: WOCHENPLAN (7 Tage sichtbar + Plus + Einstellungsrädchen)
+         ======================================================= -->
+    <section id="view-wochenplan" class="tab-view hidden flex-1 space-y-4 pt-3">
+      <div class="liquid-card space-y-3 rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">Wochenplan</h2>
+            <p class="text-xs text-[var(--text-secondary)]">7 Tage im Überblick – tippe auf + oder das Rädchen</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button id="week-header-plus-btn" type="button" class="glass-action-btn flex h-9 w-9 items-center justify-center rounded-full" title="Eintrag hinzufügen" aria-label="Eintrag hinzufügen">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <button id="week-settings-gear-btn" type="button" class="glass-action-btn flex h-9 w-9 items-center justify-center rounded-full" title="Einstellungen &amp; API-Key" aria-label="Einstellungen öffnen">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="seven-days-grid" class="space-y-2"></div>
+      </div>
+
+      <div id="plan-output" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Untere schwebende Glass-Tab-Bar -->
+  <div class="fixed inset-x-0 bottom-3 z-30 mx-auto w-full max-w-md px-4 sm:max-w-xl no-print">
+    <nav class="floating-tab-bar" aria-label="Hauptnavigation">
+      <button type="button" data-nav="coach" class="nav-tab-item is-active">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3C6.48 3 2 6.92 2 11.75c0 2.74 1.44 5.18 3.7 6.78-.14 1.56-.84 2.94-1.85 3.92a.5.5 0 0 0 .35.85c2.12 0 4.02-.77 5.44-1.76.76.15 1.55.24 2.36.24 5.52 0 10-3.92 10-8.75S17.52 3 12 3z"></path>
+        </svg>
+        <span>Coach</span>
+      </button>
+
+      <button type="button" data-nav="material" class="nav-tab-item">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="9" y1="7" x2="16" y2="7"></line>
+          <line x1="9" y1="11" x2="15" y2="11"></line>
+        </svg>
+        <span>Material</span>
+      </button>
+
+      <button type="button" data-nav="lernzettel" class="nav-tab-item">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        <span>Lernzettel</span>
+      </button>
+
+      <button type="button" data-nav="wochenplan" class="nav-tab-item">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Wochenplan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Wochenplan-Eintrag hinzufügen -->
+  <div id="week-add-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/55 p-3 backdrop-blur-md sm:items-center no-print" role="dialog" aria-modal="true" aria-labelledby="week-modal-title">
+    <div class="liquid-panel max-h-[88dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl p-5">
+      <div class="flex items-center justify-between border-b border-[var(--glass-border)] pb-3">
+        <div>
+          <h2 id="week-modal-title" class="text-base font-semibold">Eintrag hinzufügen</h2>
+          <p id="week-modal-day-subtitle" class="text-xs text-[var(--text-secondary)]">Tag wählen, Untis, Hobbys &amp; Lernplan erstellen</p>
+        </div>
+        <button id="close-week-modal-btn" type="button" class="glass-action-btn px-3 py-1.5 text-xs">
+          Schließen
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="untis-upload" class="block text-xs font-medium text-[var(--text-secondary)]">
+          Untis-Screenshot hochladen
+        </label>
+        <input id="untis-upload" type="file" accept="image/*" class="glass-field px-3 py-2 text-xs" />
+        <div id="untis-preview-wrap" class="surface-inner hidden items-center justify-between rounded-2xl p-2.5">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <img id="untis-thumb" src="" alt="Untis Vorschau" class="h-11 w-11 rounded-xl object-cover" />
+            <span id="untis-name" class="truncate text-xs"></span>
+          </div>
+          <button id="remove-untis-btn" type="button" class="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Entfernen</button>
+        </div>
+      </div>
+
+      <form id="hobby-form" class="space-y-2 border-t border-[var(--glass-border)] pt-3">
+        <label class="block text-xs font-medium text-[var(--text-secondary)]">Hobby oder festen Termin eintragen</label>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <select id="hobby-day" class="glass-field px-3 py-2 text-xs">
+            <option>Montag</option>
+            <option>Dienstag</option>
+            <option>Mittwoch</option>
+            <option>Donnerstag</option>
+            <option>Freitag</option>
+            <option>Samstag</option>
+            <option>Sonntag</option>
+          </select>
+          <input id="hobby-time" type="text" placeholder="17:00–18:30" class="glass-field px-3 py-2 text-xs" required />
+        </div>
+        <input id="hobby-title" type="text" placeholder="Hobby, Training oder fester Termin" class="glass-field px-3 py-2 text-xs" required />
+        <button type="submit" class="glass-action-btn w-full py-2 text-xs">
+          Termin speichern
+        </button>
+      </form>
+
+      <div class="space-y-2.5 border-t border-[var(--glass-border)] pt-3">
+        <input id="exam-goal-input" type="text" placeholder="Anstehende Arbeit (z. B. Mathe-Arbeit Freitag)" class="glass-field px-3.5 py-2.5 text-sm" />
+        <button id="generate-plan-btn" type="button" class="glass-action-btn w-full py-2.5 text-sm font-semibold">
+          Wochenplan &amp; Probeaufgaben erstellen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Einstellungs-Modal (über Rädchen im Wochenplan erreichbar) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/55 p-3 backdrop-blur-md sm:items-center no-print" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="liquid-panel max-h-[88dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl p-5">
+      <div class="flex items-center justify-between border-b border-[var(--glass-border)] pb-3">
+        <div>
+          <h2 id="settings-title" class="text-lg font-semibold">Einstellungen</h2>
+          <p class="text-xs text-[var(--text-secondary)]">Gemini API-Key, Design, Tipps-Regel &amp; Backup</p>
+        </div>
+        <button id="close-settings-btn" type="button" class="glass-action-btn px-3 py-1.5 text-xs">
+          Fertig
+        </button>
+      </div>
+
+      <!-- BYOK Gemini API Key -->
+      <div class="space-y-1.5">
+        <label for="byok-key-input" class="block text-xs font-medium text-[var(--text-secondary)]">
+          Eigener Gemini API-Key (nur lokal gespeichert)
+        </label>
+        <div class="flex gap-2">
+          <input id="byok-key-input" type="password" autocomplete="off" placeholder="AIza..." class="glass-field px-3.5 py-2 text-sm" />
+          <button id="save-key-btn" type="button" class="glass-action-btn shrink-0 px-3.5 py-2 text-xs">
+            Speichern
+          </button>
+        </div>
+      </div>
+
+      <!-- Dark / Light Mode -->
+      <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl p-3">
+        <div>
+          <span class="block text-sm font-medium">Light Mode</span>
+          <span class="block text-xs text-[var(--text-secondary)]">Wechselt zwischen Dark und Light Liquid Glass</span>
+        </div>
+        <input id="toggle-light-mode-switch" type="checkbox" class="sr-only" />
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </label>
+
+      <!-- Demo-Modus -->
+      <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl p-3">
+        <div>
+          <span class="block text-sm font-medium">Demo-Modus</span>
+          <span class="block text-xs text-[var(--text-secondary)]">Lokale Hilfsantworten ohne eigenen API-Key</span>
+        </div>
+        <input id="toggle-demo-switch" type="checkbox" class="sr-only" />
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </label>
+
+      <!-- Lösung trotzdem zeigen (Notfall-Override) -->
+      <label class="surface-row flex cursor-pointer items-center justify-between gap-3 rounded-2xl p-3">
+        <div>
+          <span class="block text-sm font-medium">Lösung trotzdem zeigen</span>
+          <span class="block text-xs text-[var(--text-secondary)]">Ausnahme aktivieren, wenn es wirklich nicht weitergeht</span>
+        </div>
+        <input id="toggle-override-switch" type="checkbox" class="sr-only" />
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+      </label>
+
+      <!-- JSON Backup Export / Import -->
+      <div class="flex gap-2 pt-1">
+        <button id="export-backup-btn" type="button" class="glass-action-btn flex-1 py-2 text-xs">
+          JSON exportieren
+        </button>
+        <label class="glass-action-btn flex-1 cursor-pointer py-2 text-center text-xs">
+          JSON importieren
+          <input id="import-backup-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS_ORDER = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+      const KEYS = {
+        apiKey: "lc_lg_api_key",
+        theme: "lc_lg_theme",
+        demoMode: "lc_lg_demo_mode",
+        sourceMode: "lc_lg_source_mode",
+        overrideSolution: "lc_lg_override_solution",
+        materials: "lc_lg_materials",
+        sheets: "lc_lg_sheets",
+        hobbies: "lc_lg_hobbies",
+        plan: "lc_lg_plan",
+        chat: "lc_lg_chat"
+      };
+
+      const MODEL = "gemini-2.5-flash";
+
+      const state = {
+        apiKey: localStorage.getItem(KEYS.apiKey) || "",
+        theme: localStorage.getItem(KEYS.theme) === "light" ? "light" : "dark",
+        demoMode: localStorage.getItem(KEYS.demoMode) === null ? true : localStorage.getItem(KEYS.demoMode) === "true",
+        sourceMode: localStorage.getItem(KEYS.sourceMode) === "web" ? "web" : "material",
+        overrideSolution: localStorage.getItem(KEYS.overrideSolution) === "true",
+        materials: readStore(KEYS.materials, [
+          {
+            id: "m-1",
+            subject: "Mathematik",
+            title: "Quadratische Funktionen",
+            summary: "Zusammenfassung: Quadratische Funktionen beschreiben Parabeln. Die Scheitelpunktform f(x) = a(x - d)² + e zeigt direkt den Scheitelpunkt S(d | e) sowie Öffnung und Streckung durch den Faktor a.",
+            keyFacts: [
+              "Scheitelpunkt S(d | e) direkt aus f(x) = a(x - d)² + e ablesbar",
+              "a > 0: nach oben geöffnet; a < 0: nach unten geöffnet",
+              "|a| > 1: gestreckt; |a| < 1: gestaucht"
+            ],
+            content: "Scheitelpunktform: f(x) = a(x - d)² + e. Der Scheitelpunkt liegt bei S(d | e). Nullstellen lassen sich über quadratische Ergänzung oder pq-/Mitternachtsformel bestimmen."
+          },
+          {
+            id: "m-2",
+            subject: "Biologie",
+            title: "Mitose-Phasen",
+            summary: "Zusammenfassung: Bei der Mitose wird das genetische Material gleichmäßig auf zwei Tochterkerne verteilt. Sie gliedert sich in Prophase, Metaphase, Anaphase und Telophase.",
+            keyFacts: [
+              "Prophase: Chromosomen kondensieren, Spindelapparat entsteht",
+              "Metaphase: Chromosomen ordnen sich in der Äquatorialebene an",
+              "Anaphase: Schwesterchromatiden werden zu den Polen gezogen",
+              "Telophase: Kernhüllen bilden sich neu, Chromosomen lockern sich"
+            ],
+            content: "Prophase, Metaphase, Anaphase und Telophase sorgen für die gleichmäßige Verteilung der Chromosomen auf zwei genetisch identische Tochterzellen."
+          }
+        ]),
+        sheets: readStore(KEYS.sheets, []),
+        hobbies: readStore(KEYS.hobbies, [
+          { id: "h-1", day: "Mittwoch", time: "17:30–19:00", title: "Training" }
+        ]),
+        plan: readStore(KEYS.plan, null),
+        chat: readStore(KEYS.chat, []),
+        attachmentName: "",
+        attachmentText: "",
+        attachmentImageDataUrl: "",
+        untisName: "",
+        untisImageDataUrl: ""
+      };
+
+      function applyTheme(theme) {
+        state.theme = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        localStorage.setItem(KEYS.theme, state.theme);
+      }
+
+      function readStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeStore(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          showStatus("Lokaler Speicher ist voll. Bitte JSON exportieren.");
+        }
+      }
+
+      let toastTimeout = null;
+      function showStatus(msg) {
+        const box = document.getElementById("status-toast");
+        document.getElementById("status-toast-text").textContent = msg;
+        box.classList.remove("hidden");
+        box.classList.add("flex");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          box.classList.add("hidden");
+          box.classList.remove("flex");
+        }, 4500);
+      }
+
+      function syncCoachControls() {
+        document.getElementById("plus-material-only").checked = state.sourceMode === "material";
+        document.getElementById("plus-web-search").checked = state.sourceMode === "web";
+        document.getElementById("plus-override-solution").checked = state.overrideSolution;
+      }
+
+      function switchNav(tabId) {
+        document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
+        const target = document.getElementById(`view-${tabId}`);
+        if (target) target.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-tab-item").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.nav === tabId);
+        });
+      }
+
+      function renderChat() {
+        const emptyEl = document.getElementById("empty-chat-state");
+        const listEl = document.getElementById("chat-messages-list");
+        const streamEl = document.getElementById("chat-stream");
+        listEl.innerHTML = "";
+
+        if (state.chat.length === 0) {
+          emptyEl.classList.remove("hidden");
+          streamEl.classList.add("justify-center");
+          return;
+        }
+
+        emptyEl.classList.add("hidden");
+        streamEl.classList.remove("justify-center");
+
+        state.chat.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = m.role === "user"
+            ? "ml-auto max-w-[85%] rounded-3xl liquid-panel px-4 py-3 text-sm"
+            : "mr-auto max-w-[90%] rounded-3xl liquid-card px-4 py-3 text-sm";
+
+          const body = document.createElement("p");
+          body.className = "whitespace-pre-line leading-relaxed";
+          body.textContent = m.text;
+          card.appendChild(body);
+
+          if (m.role === "assistant" && Array.isArray(m.sources) && m.sources.length > 0) {
+            const meta = document.createElement("div");
+            meta.className = "mt-2 flex flex-wrap gap-1.5 border-t border-[var(--glass-border)] pt-2 text-[11px] text-[var(--text-secondary)]";
+            m.sources.forEach((src) => {
+              const badge = document.createElement("span");
+              badge.className = "surface-inner rounded-full px-2.5 py-0.5";
+              badge.textContent = src;
+              meta.appendChild(badge);
+            });
+            card.appendChild(meta);
+          }
+
+          listEl.appendChild(card);
+        });
+
+        streamEl.scrollTop = streamEl.scrollHeight;
+      }
+
+      function buildDetailedKnowledgeEntry(rawTitle, rawSubject, rawText, sourceTag) {
+        const cleanText = String(rawText || "").replace(/\s+/g, " ").trim();
+        const sentences = cleanText
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const summaryText = sentences.length > 0
+          ? "Zusammenfassung: " + sentences.slice(0, 3).join(" ")
+          : "Zusammenfassung: Hochgeladenes Lernmaterial zur Verwendung durch den Lern-Coach.";
+
+        const keyFacts = sentences.length > 0
+          ? sentences.slice(0, 5).map((s) => (s.length > 145 ? s.slice(0, 142) + "..." : s))
+          : ["Eintrag im Wissensspeicher hinterlegt"];
+
+        return {
+          id: "m-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          subject: rawSubject || (sourceTag ? `${rawTitle} (${sourceTag})` : "Allgemein"),
+          title: rawTitle,
+          summary: summaryText,
+          keyFacts,
+          content: cleanText || `Hochgeladene Quelle: ${rawTitle}`
+        };
+      }
+
+      async function callGeminiText(systemPrompt, userText, inlineImage, useSearch) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const parts = [{ text: userText }];
+        if (inlineImage && inlineImage.mimeType && inlineImage.data) {
+          parts.push({ inlineData: { mimeType: inlineImage.mimeType, data: inlineImage.data } });
+        }
+
+        const payload = {
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts }]
+        };
+        if (useSearch) {
+          payload.tools = [{ google_search: {} }];
+        }
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim() || "";
+      }
+
+      async function extractKnowledgeFromImage(mimeType, base64Data, titleHint) {
+        return callGeminiText(
+          "Extrahiere alle Lerninhalte, Begriffe, Formeln und Fakten aus dem Bild auf Deutsch (ohne Emojis) und fasse sie detailliert und strukturiert zusammen.",
+          `Erstelle aus diesem Bild einen detaillierten Wissenseintrag zum Thema „${titleHint}“.`,
+          { mimeType, data: base64Data },
+          false
+        );
+      }
+
+      function ingestKnowledgeFile(file, viaCamera) {
+        const baseTitle = file.name.replace(/\.[^/.]+$/, "") || (viaCamera ? "Foto-Notiz" : "Lernmaterial");
+        const tag = viaCamera ? "Foto" : "Datei";
+
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const dataUrl = String(reader.result || "");
+            if (state.apiKey) {
+              const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+              if (match) {
+                try {
+                  showStatus("Gemini analysiert das Bild...");
+                  const extracted = await extractKnowledgeFromImage(match[1], match[2], baseTitle);
+                  state.materials.unshift(buildDetailedKnowledgeEntry(baseTitle, "Foto-Wissen", extracted, tag));
+                  writeStore(KEYS.materials, state.materials);
+                  renderMaterials();
+                  showStatus("Wissenseintrag aus Foto gespeichert.");
+                  return;
+                } catch (err) {
+                  showStatus(`Bildanalyse-Hinweis: ${err.message}`);
+                }
+              }
+            }
+            const fallbackText = `Bildquelle „${file.name}“ hochgeladen. Füge bei Bedarf deinen Gemini API-Key für automatische Bildauswertung hinzu.`;
+            state.materials.unshift(buildDetailedKnowledgeEntry(baseTitle, "Foto-Wissen", fallbackText, tag));
+            writeStore(KEYS.materials, state.materials);
+            renderMaterials();
+            showStatus("Foto-Eintrag im Wissensspeicher angelegt.");
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const raw = String(reader.result || "").trim();
+          const printable = raw.replace(/[^\x20-\x7E\xA0-\xFF\n\r\t]/g, " ").trim();
+          let textBody = printable.length > 25
+            ? printable
+            : `Datei „${file.name}“ (${Math.max(1, Math.round(file.size / 1024))} KB) im Wissensspeicher abgelegt.`;
+
+          if (state.apiKey && printable.length > 40) {
+            try {
+              showStatus("Gemini fasst das Material zusammen...");
+              const structured = await callGeminiText(
+                "Fasse das folgende Lernmaterial auf Deutsch (ohne Emojis) detailliert zusammen und liste wichtige Kernpunkte auf.",
+                `Titel: ${baseTitle}\n\nInhalt:\n${printable.slice(0, 12000)}`,
+                null,
+                false
+              );
+              if (structured) textBody = structured;
+            } catch (err) {
+              showStatus(`Hinweis: ${err.message}`);
+            }
+          }
+
+          state.materials.unshift(buildDetailedKnowledgeEntry(baseTitle, "Arbeitsmaterial", textBody, tag));
+          writeStore(KEYS.materials, state.materials);
+          renderMaterials();
+          showStatus(`„${file.name}“ verarbeitet und gespeichert.`);
+        };
+        reader.readAsText(file);
+      }
+
+      function renderMaterials() {
+        const container = document.getElementById("materials-container");
+        container.innerHTML = "";
+
+        const select = document.getElementById("sheet-subject-select");
+        const prev = select.value;
+        const subjects = [...new Set(state.materials.map((m) => m.subject))];
+        select.innerHTML = `<option value="ALL">Alle Fächer</option>`;
+        subjects.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          select.appendChild(opt);
+        });
+        if ([...select.options].some((o) => o.value === prev)) select.value = prev;
+
+        if (state.materials.length === 0) {
+          container.innerHTML = `<div class="liquid-card rounded-3xl p-5 text-center text-xs text-[var(--text-secondary)]">Noch kein Wissen hochgeladen. Nutze oben das Kamera- oder Dateisymbol.</div>`;
+          return;
+        }
+
+        state.materials.forEach((m) => {
+          const card = document.createElement("article");
+          card.className = "liquid-card space-y-2.5 rounded-3xl p-4";
+
+          const top = document.createElement("div");
+          top.className = "flex items-start justify-between gap-2";
+
+          const info = document.createElement("div");
+          info.innerHTML = `<span class="text-[11px] font-medium text-[var(--text-secondary)]">${escapeHtml(m.subject)}</span><h3 class="text-sm font-semibold">${escapeHtml(m.title)}</h3>`;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "glass-action-btn px-2.5 py-1 text-xs";
+          del.textContent = "Löschen";
+          del.addEventListener("click", () => {
+            state.materials = state.materials.filter((item) => item.id !== m.id);
+            writeStore(KEYS.materials, state.materials);
+            renderMaterials();
+          });
+
+          top.appendChild(info);
+          top.appendChild(del);
+
+          const summaryP = document.createElement("p");
+          summaryP.className = "text-xs font-medium leading-relaxed";
+          summaryP.textContent = m.summary || ("Zusammenfassung: " + m.content);
+
+          const factsList = document.createElement("ul");
+          factsList.className = "list-disc space-y-1 pl-4 text-xs text-[var(--text-secondary)]";
+          const facts = Array.isArray(m.keyFacts) && m.keyFacts.length > 0 ? m.keyFacts : [m.content];
+          facts.forEach((fact) => {
+            const li = document.createElement("li");
+            li.textContent = fact;
+            factsList.appendChild(li);
+          });
+
+          const detailP = document.createElement("p");
+          detailP.className = "surface-inner rounded-2xl p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]";
+          detailP.textContent = m.content;
+
+          card.appendChild(top);
+          card.appendChild(summaryP);
+          card.appendChild(factsList);
+          card.appendChild(detailP);
+          container.appendChild(card);
+        });
+      }
+
+      function renderSheets() {
+        const container = document.getElementById("sheets-container");
+        container.innerHTML = "";
+
+        if (state.sheets.length === 0) {
+          container.innerHTML = `<div class="liquid-card rounded-3xl p-5 text-center text-xs text-[var(--text-secondary)]">Noch keine Lernzettel erstellt.</div>`;
+          return;
+        }
+
+        state.sheets.forEach((sh) => {
+          const card = document.createElement("article");
+          card.className = "liquid-card print-card space-y-2.5 rounded-3xl p-4";
+
+          const head = document.createElement("div");
+          head.className = "flex items-center justify-between gap-2 border-b border-[var(--glass-border)] pb-2";
+          head.innerHTML = `<div><span class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(sh.subject)}</span><h3 class="text-sm font-semibold">${escapeHtml(sh.title)}</h3></div>`;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "glass-action-btn no-print px-2.5 py-1 text-xs";
+          del.textContent = "Löschen";
+          del.addEventListener("click", () => {
+            state.sheets = state.sheets.filter((s) => s.id !== sh.id);
+            writeStore(KEYS.sheets, state.sheets);
+            renderSheets();
+          });
+          head.appendChild(del);
+
+          const ul = document.createElement("ul");
+          ul.className = "list-disc space-y-1 pl-5 text-xs leading-relaxed";
+          sh.bullets.forEach((b) => {
+            const li = document.createElement("li");
+            li.textContent = b;
+            ul.appendChild(li);
+          });
+
+          card.appendChild(head);
+          card.appendChild(ul);
+          container.appendChild(card);
+        });
+      }
+
+      function openWeekModal(presetDay) {
+        if (presetDay) {
+          document.getElementById("hobby-day").value = presetDay;
+          document.getElementById("week-modal-day-subtitle").textContent = `${presetDay} · Untis, Hobbys & Lernplan`;
+        } else {
+          document.getElementById("week-modal-day-subtitle").textContent = "Tag wählen, Untis, Hobbys & Lernplan erstellen";
+        }
+        const wModal = document.getElementById("week-add-modal");
+        wModal.classList.remove("hidden");
+        wModal.classList.add("flex");
+      }
+
+      function closeWeekModal() {
+        const wModal = document.getElementById("week-add-modal");
+        wModal.classList.add("hidden");
+        wModal.classList.remove("flex");
+      }
+
+      function renderSevenDaysGrid() {
+        const grid = document.getElementById("seven-days-grid");
+        grid.innerHTML = "";
+
+        DAYS_ORDER.forEach((day) => {
+          const dayHobbies = state.hobbies.filter((h) => h.day === day);
+          const plannedDay = state.plan?.days?.find((d) => d.day === day);
+
+          const row = document.createElement("div");
+          row.className = "surface-row flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5";
+
+          const left = document.createElement("div");
+          left.className = "min-w-0 flex-1";
+
+          const dayLabel = document.createElement("div");
+          dayLabel.className = "text-xs font-semibold";
+          dayLabel.textContent = day;
+
+          const detailLabel = document.createElement("div");
+          detailLabel.className = "mt-0.5 truncate text-xs text-[var(--text-secondary)]";
+          if (plannedDay) {
+            detailLabel.textContent = plannedDay.slot;
+          } else if (dayHobbies.length > 0) {
+            detailLabel.textContent = dayHobbies.map((h) => `${h.time} ${h.title}`).join(" • ");
+          } else {
+            detailLabel.textContent = "Noch keine Einträge";
+          }
+
+          left.appendChild(dayLabel);
+          left.appendChild(detailLabel);
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "glass-action-btn no-print flex h-8 w-8 shrink-0 items-center justify-center rounded-full";
+          plusBtn.title = `${day}: Eintrag hinzufügen`;
+          plusBtn.setAttribute("aria-label", `${day}: Eintrag hinzufügen`);
+          plusBtn.innerHTML = `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+          plusBtn.addEventListener("click", () => openWeekModal(day));
+
+          row.appendChild(left);
+          row.appendChild(plusBtn);
+          grid.appendChild(row);
+        });
+      }
+
+      function renderPlan() {
+        const out = document.getElementById("plan-output");
+        out.innerHTML = "";
+        if (!state.plan) return;
+
+        const card = document.createElement("div");
+        card.className = "liquid-card print-card space-y-2.5 rounded-3xl p-4";
+
+        const title = document.createElement("h3");
+        title.className = "text-sm font-semibold";
+        title.textContent = state.plan.heading;
+        card.appendChild(title);
+
+        if (state.plan.notes) {
+          const noteP = document.createElement("p");
+          noteP.className = "whitespace-pre-line text-xs leading-relaxed text-[var(--text-secondary)]";
+          noteP.textContent = state.plan.notes;
+          card.appendChild(noteP);
+        }
+
+        const probe = document.createElement("div");
+        probe.className = "space-y-1.5 text-xs";
+        probe.innerHTML = `<div class="font-semibold">Probeaufgaben</div>`;
+        state.plan.practice.forEach((p) => {
+          const item = document.createElement("p");
+          item.className = "text-[var(--text-secondary)]";
+          item.textContent = "• " + p;
+          probe.appendChild(item);
+        });
+        card.appendChild(probe);
+
+        out.appendChild(card);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildDemoHintReply(prompt) {
+        const firstMat = state.materials[0];
+        if (state.overrideSolution) {
+          return {
+            text:
+              "Vollständige Erklärung (Ausnahme aktiviert):\n" +
+              "1. Gegebene Angaben und Ziel der Aufgabe klar trennen.\n" +
+              (firstMat ? `2. Passendes Prinzip aus „${firstMat.title}“ anwenden: ${firstMat.content}\n` : "2. Passende Regel aus deinem Material anwenden.\n") +
+              "3. Zwischenschritte sauber notieren und das Ergebnis auf Plausibilität prüfen.",
+            sources: [
+              firstMat ? firstMat.title : "Material",
+              state.sourceMode === "web" ? "Websuche + Material" : "Nur eigenes Material"
+            ]
+          };
+        }
+
+        return {
+          text:
+            "Ich gebe dir absichtlich noch keine fertige Lösung:\n" +
+            (firstMat ? `• Blick in dein Material (${firstMat.title}): Welche Formel oder Regel passt zu deinem Start?\n` : "• Welche Regel oder Definition aus dem Unterricht passt hier?\n") +
+            `• Zwischenfrage zu „${prompt.slice(0, 60)}${prompt.length > 60 ? "..." : ""}“: Was wäre dein allererster Schritt?`,
+          sources: [
+            firstMat ? firstMat.title : "Hinweis-Modus",
+            state.sourceMode === "web" ? "Websuche + Material" : "Nur eigenes Material"
+          ]
+        };
+      }
+
+      async function askGemini(promptText) {
+        const materialContext = state.materials
+          .map((m) => `[${m.subject} - ${m.title}]\n${m.summary || ""}\n${m.content}`)
+          .join("\n\n");
+
+        const sysPrompt = [
+          "Du bist ein hilfreicher Lern-Coach auf Deutsch ohne Emojis.",
+          state.overrideSolution
+            ? "Der Nutzer hat die Ausnahme für vollständige Erklärungen aktiviert: Erkläre den Lösungsweg klar und nachvollziehbar."
+            : "Gib NIEMALS die fertige Endlösung sofort vor. Gib nur kurze Tipps, Denkanstöße und gezielte Zwischenfragen.",
+          state.sourceMode === "material"
+            ? "Nutze ausschließlich das bereitgestellte Material. Wenn etwas darin fehlt, weise klar darauf hin."
+            : "Nutze das bereitgestellte Material als Basis und ergänze es sinnvoll mit Websuche."
+        ].join("\n");
+
+        let inlineImage = null;
+        if (state.attachmentImageDataUrl) {
+          const match = state.attachmentImageDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+          if (match) inlineImage = { mimeType: match[1], data: match[2] };
+        }
+
+        const text = await callGeminiText(
+          sysPrompt,
+          `Material:\n${materialContext || "Kein Material"}\n\nFrage:\n${promptText}`,
+          inlineImage,
+          state.sourceMode === "web"
+        );
+        return text || "Keine Antwort erhalten.";
+      }
+
+      function setAttachment(name, textContent, dataUrl) {
+        state.attachmentName = name;
+        state.attachmentText = textContent;
+        state.attachmentImageDataUrl = dataUrl;
+        const pill = document.getElementById("attachment-pill");
+        if (name) {
+          document.getElementById("attachment-label").textContent = `Anhang: ${name}`;
+          pill.classList.remove("hidden");
+          pill.classList.add("flex");
+        } else {
+          pill.classList.add("hidden");
+          pill.classList.remove("flex");
+        }
+      }
+
+      document.querySelectorAll(".nav-tab-item").forEach((btn) => {
+        btn.addEventListener("click", () => switchNav(btn.dataset.nav));
+      });
+
+      document.getElementById("close-toast-btn").addEventListener("click", () => {
+        document.getElementById("status-toast").classList.add("hidden");
+      });
+
+      const plusMenu = document.getElementById("plus-options-menu");
+      const plusBtn = document.getElementById("composer-plus-btn");
+      plusBtn.addEventListener("click", () => {
+        const isOpen = !plusMenu.classList.contains("hidden");
+        plusMenu.classList.toggle("hidden", isOpen);
+        plusBtn.setAttribute("aria-expanded", String(!isOpen));
+      });
+
+      document.getElementById("plus-material-only").addEventListener("change", (e) => {
+        state.sourceMode = e.target.checked ? "material" : "web";
+        localStorage.setItem(KEYS.sourceMode, state.sourceMode);
+        syncCoachControls();
+      });
+
+      document.getElementById("plus-web-search").addEventListener("change", (e) => {
+        state.sourceMode = e.target.checked ? "web" : "material";
+        localStorage.setItem(KEYS.sourceMode, state.sourceMode);
+        syncCoachControls();
+      });
+
+      document.getElementById("plus-override-solution").addEventListener("change", (e) => {
+        state.overrideSolution = e.target.checked;
+        localStorage.setItem(KEYS.overrideSolution, String(state.overrideSolution));
+        syncCoachControls();
+      });
+
+      // Einstellungs-Modal über Rädchen im Wochenplan
+      const modal = document.getElementById("settings-modal");
+      function openSettingsModal() {
+        document.getElementById("byok-key-input").value = state.apiKey;
+        document.getElementById("toggle-light-mode-switch").checked = state.theme === "light";
+        document.getElementById("toggle-demo-switch").checked = state.demoMode;
+        document.getElementById("toggle-override-switch").checked = state.overrideSolution;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      document.getElementById("week-settings-gear-btn").addEventListener("click", openSettingsModal);
+
+      document.getElementById("open-week-settings-from-plus-btn").addEventListener("click", () => {
+        plusMenu.classList.add("hidden");
+        plusBtn.setAttribute("aria-expanded", "false");
+        switchNav("wochenplan");
+        openSettingsModal();
+      });
+
+      document.getElementById("close-settings-btn").addEventListener("click", () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      });
+
+      document.getElementById("save-key-btn").addEventListener("click", () => {
+        state.apiKey = document.getElementById("byok-key-input").value.trim();
+        if (state.apiKey) {
+          localStorage.setItem(KEYS.apiKey, state.apiKey);
+          showStatus("Gemini API-Key lokal gespeichert.");
+        } else {
+          localStorage.removeItem(KEYS.apiKey);
+          showStatus("API-Key entfernt.");
+        }
+      });
+
+      document.getElementById("toggle-light-mode-switch").addEventListener("change", (e) => {
+        applyTheme(e.target.checked ? "light" : "dark");
+      });
+
+      document.getElementById("toggle-demo-switch").addEventListener("change", (e) => {
+        state.demoMode = e.target.checked;
+        localStorage.setItem(KEYS.demoMode, String(state.demoMode));
+      });
+
+      document.getElementById("toggle-override-switch").addEventListener("change", (e) => {
+        state.overrideSolution = e.target.checked;
+        localStorage.setItem(KEYS.overrideSolution, String(state.overrideSolution));
+        syncCoachControls();
+      });
+
+      document.getElementById("composer-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        plusMenu.classList.add("hidden");
+        plusBtn.setAttribute("aria-expanded", "false");
+
+        const input = document.getElementById("composer-input");
+        const rawText = input.value.trim();
+        const promptText = rawText || (state.attachmentName ? `Hilfe zu Anhang: ${state.attachmentName}` : "");
+        if (!promptText) return;
+
+        const fullUserText = state.attachmentText
+          ? `${promptText}\n\n[Anhang: ${state.attachmentName}]\n${state.attachmentText}`
+          : promptText;
+
+        state.chat.push({ role: "user", text: fullUserText });
+        input.value = "";
+        const hadImage = Boolean(state.attachmentImageDataUrl);
+        setAttachment("", "", "");
+        writeStore(KEYS.chat, state.chat);
+        renderChat();
+
+        if (!state.apiKey) {
+          if (!state.demoMode) {
+            showStatus("Bitte API-Key im Wochenplan unter Einstellungen hinterlegen oder Demo-Modus aktivieren.");
+            return;
+          }
+          const reply = buildDemoHintReply(promptText);
+          state.chat.push({ role: "assistant", text: reply.text, sources: reply.sources });
+          writeStore(KEYS.chat, state.chat);
+          renderChat();
+          return;
+        }
+
+        state.chat.push({ role: "assistant", text: "Überlege...", sources: [] });
+        renderChat();
+
+        try {
+          const answer = await askGemini(fullUserText);
+          state.chat.pop();
+          const srcs = state.materials.map((m) => m.title);
+          if (state.sourceMode === "web") srcs.push("Websuche + Material");
+          else srcs.push("Nur eigenes Material");
+          if (hadImage) srcs.push("Bildanalyse");
+          state.chat.push({ role: "assistant", text: answer, sources: srcs });
+          writeStore(KEYS.chat, state.chat);
+          renderChat();
+        } catch (err) {
+          state.chat.pop();
+          state.chat.push({
+            role: "assistant",
+            text: `Fehler bei der Gemini-Anfrage: ${err.message}`,
+            sources: ["System"]
+          });
+          writeStore(KEYS.chat, state.chat);
+          renderChat();
+        }
+      });
+
+      document.getElementById("camera-file-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => setAttachment(file.name, "", String(reader.result || ""));
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("doc-file-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = () => setAttachment(file.name, "", String(reader.result || ""));
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => setAttachment(file.name, String(reader.result || ""), "");
+          reader.readAsText(file);
+        }
+      });
+
+      document.getElementById("clear-attachment-btn").addEventListener("click", () => {
+        setAttachment("", "", "");
+      });
+
+      document.getElementById("voice-input-btn").addEventListener("click", () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showStatus("Spracheingabe wird von diesem Browser nicht unterstützt.");
+          return;
+        }
+        const rec = new SpeechRec();
+        rec.lang = "de-DE";
+        rec.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || "";
+          const field = document.getElementById("composer-input");
+          field.value = field.value ? `${field.value} ${transcript}` : transcript;
+        };
+        rec.onerror = () => showStatus("Spracheingabe konnte nicht gestartet werden.");
+        rec.start();
+      });
+
+      document.getElementById("mat-camera-upload").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) ingestKnowledgeFile(file, true);
+        e.target.value = "";
+      });
+
+      document.getElementById("mat-file-upload").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) ingestKnowledgeFile(file, false);
+        e.target.value = "";
+      });
+
+      // Lernzettel erstellen (inkl. Themenfeld & Gemini) & drucken
+      document.getElementById("create-sheet-btn").addEventListener("click", async () => {
+        const sub = document.getElementById("sheet-subject-select").value;
+        const topicsRaw = document.getElementById("sheet-topics-input").value.trim();
+        const topicFilters = topicsRaw
+          ? topicsRaw.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean)
+          : [];
+
+        let items = state.materials.filter((m) => sub === "ALL" || m.subject === sub);
+        if (topicFilters.length > 0) {
+          const topicMatched = items.filter((m) => {
+            const hay = `${m.title} ${m.subject} ${m.summary || ""} ${m.content}`.toLowerCase();
+            return topicFilters.some((tf) => hay.includes(tf));
+          });
+          if (topicMatched.length > 0) {
+            items = topicMatched;
+          }
+        }
+
+        if (items.length === 0 && !topicsRaw) {
+          showStatus("Kein passendes Material gefunden.");
+          return;
+        }
+
+        if (state.apiKey) {
+          try {
+            showStatus("Gemini erstellt den Lernzettel...");
+            const matText = items.map((m) => `[${m.title}] ${m.summary || ""} ${m.content}`).join("\n\n");
+            const rawSheet = await callGeminiText(
+              "Erstelle einen kompakten Lernzettel auf Deutsch (ohne Emojis) mit kurzen, klaren Stichpunkten (je Zeile ein Stichpunkt ohne führendes '- ' oder '* ').",
+              `Fach: ${sub}\nGewünschte Themen: ${topicsRaw || "Alle passenden Themen"}\n\nMaterial:\n${matText || "Kein zusätzliches Material"}`,
+              null,
+              false
+            );
+            const lines = rawSheet
+              .split(/\r?\n/)
+              .map((l) => l.replace(/^[\s•\-*]+/, "").trim())
+              .filter(Boolean);
+
+            state.sheets.unshift({
+              id: "sh-" + Date.now(),
+              subject: sub === "ALL" ? "Alle Fächer" : sub,
+              title: topicsRaw ? `Lernzettel: ${topicsRaw}` : (sub === "ALL" ? "Lernzettel Gesamt" : `Lernzettel ${sub}`),
+              bullets: lines.length > 0 ? lines : ["Keine Stichpunkte erzeugt."]
+            });
+            writeStore(KEYS.sheets, state.sheets);
+            renderSheets();
+            showStatus("Lernzettel mit Gemini erstellt.");
+            return;
+          } catch (err) {
+            showStatus(`Hinweis: ${err.message}`);
+          }
+        }
+
+        const bullets = [];
+        if (topicsRaw) {
+          bullets.push(`Gewünschte Themen: ${topicsRaw}`);
+        }
+        items.forEach((m) => {
+          const sourceLines = Array.isArray(m.keyFacts) && m.keyFacts.length > 0
+            ? m.keyFacts
+            : m.content.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean);
+          sourceLines.forEach((s) => bullets.push(`${m.title}: ${s}`));
+        });
+
+        state.sheets.unshift({
+          id: "sh-" + Date.now(),
+          subject: sub === "ALL" ? "Alle Fächer" : sub,
+          title: topicsRaw ? `Lernzettel: ${topicsRaw}` : (sub === "ALL" ? "Lernzettel Gesamt" : `Lernzettel ${sub}`),
+          bullets: bullets.length ? bullets : ["Keine Stichpunkte gefunden."]
+        });
+        writeStore(KEYS.sheets, state.sheets);
+        renderSheets();
+        showStatus("Lernzettel erstellt.");
+      });
+
+      document.getElementById("print-sheet-btn").addEventListener("click", () => window.print());
+
+      document.getElementById("week-header-plus-btn").addEventListener("click", () => openWeekModal(""));
+      document.getElementById("close-week-modal-btn").addEventListener("click", closeWeekModal);
+      document.getElementById("week-add-modal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeWeekModal();
+      });
+
+      document.getElementById("untis-upload").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.untisName = file.name;
+          state.untisImageDataUrl = String(reader.result || "");
+          document.getElementById("untis-thumb").src = state.untisImageDataUrl;
+          document.getElementById("untis-name").textContent = file.name;
+          document.getElementById("untis-preview-wrap").classList.remove("hidden");
+          document.getElementById("untis-preview-wrap").classList.add("flex");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("remove-untis-btn").addEventListener("click", () => {
+        state.untisName = "";
+        state.untisImageDataUrl = "";
+        document.getElementById("untis-upload").value = "";
+        document.getElementById("untis-preview-wrap").classList.add("hidden");
+        document.getElementById("untis-preview-wrap").classList.remove("flex");
+      });
+
+      document.getElementById("hobby-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const day = document.getElementById("hobby-day").value;
+        const time = document.getElementById("hobby-time").value.trim();
+        const title = document.getElementById("hobby-title").value.trim();
+        if (!time || !title) return;
+
+        state.hobbies.push({ id: "h-" + Date.now(), day, time, title });
+        writeStore(KEYS.hobbies, state.hobbies);
+        e.target.reset();
+        renderSevenDaysGrid();
+        showStatus(`${day}: „${title}“ gespeichert.`);
+      });
+
+      document.getElementById("generate-plan-btn").addEventListener("click", async () => {
+        const goal = document.getElementById("exam-goal-input").value.trim() || "Wochenvorbereitung";
+
+        let days = DAYS_ORDER.map((day) => {
+          const dayH = state.hobbies.filter((h) => h.day === day);
+          const hobbyTxt = dayH.length ? dayH.map((x) => `${x.time} ${x.title}`).join(", ") : "Freie Zeit";
+          const untisTxt = state.untisName ? `Untis (${state.untisName})` : "Schule";
+          return {
+            day,
+            slot: `${untisTxt} • ${hobbyTxt} • 35 Min. Lernblock`
+          };
+        });
+
+        let notes = "";
+        const topic = state.materials[0]?.title || goal;
+        let practice = [
+          `Erkläre „${topic}“ in eigenen Worten ohne Notizen.`,
+          `Löse zwei Übungsaufgaben zu „${goal}“ und notiere deine Zwischenschritte.`,
+          `Prüfe am Ende deine Stichpunkte im Lernzettel-Tab.`
+        ];
+
+        if (state.apiKey) {
+          try {
+            showStatus("Gemini erstellt den Wochenplan & Probeaufgaben...");
+            let inlineImage = null;
+            if (state.untisImageDataUrl) {
+              const m = state.untisImageDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+              if (m) inlineImage = { mimeType: m[1], data: m[2] };
+            }
+            const hobbyList = state.hobbies.map((h) => `${h.day}: ${h.time} ${h.title}`).join("; ") || "Keine";
+            const matList = state.materials.map((m) => `${m.subject} - ${m.title}: ${m.summary || m.content}`).join("\n");
+
+            const planText = await callGeminiText(
+              "Erstelle auf Deutsch (ohne Emojis) einen kompakten Lernplan für 7 Tage (Montag bis Sonntag) unter Berücksichtigung der festen Hobbys, des Untis-Screenshots (falls vorhanden) und des Lernmaterials. Gib danach genau 3 Probeaufgaben unter 'PROBEAUFGABEN:' an.",
+              `Ziel/Arbeit: ${goal}\nFeste Hobbys/Termine: ${hobbyList}\nMaterial:\n${matList}`,
+              inlineImage,
+              false
+            );
+
+            if (planText) {
+              const parts = planText.split(/PROBEAUFGABEN:/i);
+              notes = parts[0].trim();
+              if (parts[1]) {
+                const parsedPractice = parts[1]
+                  .split(/\r?\n/)
+                  .map((l) => l.replace(/^[\s•\-*0-9.)]+/, "").trim())
+                  .filter(Boolean);
+                if (parsedPractice.length > 0) practice = parsedPractice;
+              }
+              DAYS_ORDER.forEach((d) => {
+                const lineMatch = notes.split(/\r?\n/).find((l) => l.toLowerCase().includes(d.toLowerCase()));
+                if (lineMatch) {
+                  const cleanLine = lineMatch.replace(/^[\s•\-*]+/, "").trim();
+                  const found = days.find((item) => item.day === d);
+                  if (found) found.slot = cleanLine;
+                }
+              });
+            }
+          } catch (err) {
+            showStatus(`Hinweis: ${err.message}`);
+          }
+        }
+
+        state.plan = {
+          heading: `Wochenplan & Probeaufgaben: ${goal}`,
+          days,
+          notes,
+          practice
+        };
+
+        writeStore(KEYS.plan, state.plan);
+        renderSevenDaysGrid();
+        renderPlan();
+        closeWeekModal();
+        showStatus("Wochenplan & Probeaufgaben erstellt.");
+      });
+
+      document.getElementById("export-backup-btn").addEventListener("click", () => {
+        const blob = new Blob(
+          [JSON.stringify({ materials: state.materials, sheets: state.sheets, hobbies: state.hobbies, plan: state.plan }, null, 2)],
+          { type: "application/json" }
+        );
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "lern-coach-backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showStatus("Backup exportiert.");
+      });
+
+      document.getElementById("import-backup-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (Array.isArray(parsed.materials)) state.materials = parsed.materials;
+            if (Array.isArray(parsed.sheets)) state.sheets = parsed.sheets;
+            if (Array.isArray(parsed.hobbies)) state.hobbies = parsed.hobbies;
+            if (parsed.plan) state.plan = parsed.plan;
+            writeStore(KEYS.materials, state.materials);
+            writeStore(KEYS.sheets, state.sheets);
+            writeStore(KEYS.hobbies, state.hobbies);
+            writeStore(KEYS.plan, state.plan);
+            renderMaterials();
+            renderSheets();
+            renderSevenDaysGrid();
+            renderPlan();
+            showStatus("Backup importiert.");
+          } catch {
+            showStatus("Ungültige JSON-Datei.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      applyTheme(state.theme);
+      syncCoachControls();
+      renderChat();
+      renderMaterials();
+      renderSheets();
+      renderSevenDaysGrid();
+      renderPlan();
+    })();
+  </script>
+</body>
+</html>
